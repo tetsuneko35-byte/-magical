@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ふわふわ★まじかる育成ガーデン MAX-FINAL</title>
+
+    <style>
+
+        :root {
+
+            --primary: #ffb7d5;
+
+            --secondary: #fff0f6;
+
+            --accent: #ff69b4;
+
+            --gold: #ffd700;
+
+            --text: #5a4a4a;
+
+        }
+
+        body {
+
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+
+            background-color: var(--secondary);
+
+            color: var(--text);
+
+            margin: 0;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            overflow-x: hidden;
+
+            user-select: none;
+
+            transition: background 1.5s ease;
+
+        }
+
+        /* 背景バリエーション */
+
+        body.bg-1 { background-color: #fff0f6; }
+
+        body.bg-2 { background-color: #e0f7fa; }
+
+        body.bg-3 { background-color: #f1f8e9; }
+
+        body.bg-4 { background-color: #fffde7; }
+
+        body.bg-5 { background-color: #fce4ec; }
+
+        body.bg-final { background: linear-gradient(135deg, #fce4ec 0%, #e1f5fe 100%); }
+
+        .game-container {
+
+            max-width: 500px;
+
+            width: 95%;
+
+            background: white;
+
+            margin: 15px 0;
+
+            padding: 25px;
+
+            border-radius: 35px;
+
+            border: 6px solid var(--primary);
+
+            box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+
+            text-align: center;
+
+            position: relative;
+
+        }
+
+        .sound-toggle {
+
+            position: absolute;
+
+            top: 20px;
+
+            right: 20px;
+
+            cursor: pointer;
+
+            border: 2px solid var(--primary);
+
+            border-radius: 50%;
+
+            width: 40px;
+
+            height: 40px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background: #fff;
+
+            font-size: 1.2rem;
+
+            z-index: 10;
+
+        }
+
+        .header-stats {
+
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 15px;
+
+            margin-bottom: 20px;
+
+        }
+
+        .stat-card {
+
+            background: var(--secondary);
+
+            padding: 12px;
+
+            border-radius: 20px;
+
+            font-weight: bold;
+
+            border: 2px solid rgba(255,183,213,0.3);
+
+        }
+
+        .main-stage {
+
+            height: 240px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            position: relative;
+
+            background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,240,246,0.5) 100%);
+
+            border-radius: 50%;
+
+            margin-bottom: 20px;
+
+        }
+
+        .char-img {
+
+            font-size: 100px;
+
+            transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+            cursor: pointer;
+
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1));
+
+        }
+
+        .char-img:active { transform: scale(1.2) rotate(5deg); }
+
+        #pet-icon {
+
+            position: absolute;
+
+            bottom: 20px;
+
+            left: 40px;
+
+            font-size: 45px;
+
+            cursor: pointer;
+
+            transition: 0.3s;
+
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.1));
+
+        }
+
+        #pet-icon.cooldown { opacity: 0.4; filter: grayscale(1); pointer-events: none; }
+
+        .bar-bg { width: 100%; height: 22px; background: #eee; border-radius: 11px; overflow: hidden; margin: 10px 0; border: 2px solid #fff; }
+
+        .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0%; transition: width 0.4s; }
+
+        .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+
+        .item-btn {
+
+            background: white;
+
+            border: 2px solid var(--primary);
+
+            padding: 12px;
+
+            border-radius: 18px;
+
+            cursor: pointer;
+
+            font-size: 0.85rem;
+
+            transition: 0.2s;
+
+            font-weight: bold;
+
+        }
+
+        .item-btn:hover:not(:disabled) { background: var(--primary); color: white; }
+
+        .item-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .price { color: var(--accent); font-weight: bold; display: block; font-size: 1rem; }
+
+        #ending {
+
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+
+            background: rgba(255,255,255,0.95);
+
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+
+            z-index: 1000; padding: 20px; box-sizing: border-box;
+
+            animation: fadeIn 2s forwards;
+
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .particle { position: absolute; pointer-events: none; animation: fly 0.7s forwards; font-weight: bold; z-index: 50; }
+
+        @keyframes fly { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-120px); } }
+
+        .ad-space { margin: 25px 0; border-top: 2px dashed var(--primary); padding-top: 20px; }
+
+        footer { font-size: 0.75rem; color: #888; padding: 30px; text-align: center; max-width: 500px; line-height: 1.6; }
+
+        
+
+        .reset-btn { margin-top: 15px; background: none; border: none; color: #ccc; cursor: pointer; text-decoration: underline; font-size: 0.7rem; }
+
+    </style>
+
+</head>
+
+<body class="bg-1">
+
+<div class="game-container">
+
+    <div class="sound-toggle" onclick="toggleSound()" id="sound-btn">🔇</div>
+
+    
+
+    <h1 style="font-size: 1.3rem; color: var(--accent); margin: 0 0 15px 0;">ふわふわ★まじかる育成ガーデン</h1>
+
+    <div class="header-stats">
+
+        <div class="stat-card">💎 <span id="points">0</span></div>
+
+        <div class="stat-card">Lv.<span id="level">1</span> <span id="char-name">たまご</span></div>
+
+    </div>
+
+    <div class="bar-bg"><div id="exp-fill" class="bar-fill"></div></div>
+
+    <div style="font-size: 0.75rem; font-weight: bold;">進化まであと: <span id="exp-needed">30</span> exp</div>
+
+    <div class="main-stage" id="click-area">
+
+        <div class="char-img" id="char-icon">🥚</div>
+
+        <div id="pet-icon" style="display:none;" onclick="tapPet(event)">🐶</div>
+
+    </div>
+
+    <div class="shop-grid">
+
+        <button class="item-btn" onclick="buyItem('click')">🪄 魔法の杖 <span class="price" id="cost-click">15</span></button>
+
+        <button class="item-btn" onclick="buyItem('auto')">🍯 自動ポット <span class="price" id="cost-auto">60</span></button>
+
+        <button class="item-btn" onclick="buyItem('exp')">🍀 幸運の葉 <span class="price" id="cost-exp">150</span></button>
+
+        <button class="item-btn" onclick="buyItem('pet')">🐾 ペット <span class="price" id="cost-pet">500</span></button>
+
+    </div>
+
+    <div class="ad-space">
+
+        <a href="https://px.a8.net/svt/ejp?a8mat=45FY5Z+44UE0I+25KS+6EU6P" rel="nofollow">
+
+        <img border="0" width="300" height="250" alt="" src="https://www28.a8.net/svt/bgt?aid=251006903250&wid=001&eno=01&mid=s00000010054001077000&mc=1"></a>
+
+        <img border="0" width="1" height="1" src="https://www10.a8.net/0.gif?a8mat=45FY5Z+44UE0I+25KS+6EU6P" alt="">
+
+    </div>
+
+    <div id="save-msg" style="font-size: 0.7rem; color: #4caf50; height: 1.2rem; font-weight: bold;"></div>
+
+    <button class="reset-btn" onclick="resetGame()">データをリセットする</button>
+
+</div>
+
+<div id="ending">
+
+    <h1 style="color: var(--accent); font-size: 2.5rem;">🎉 祝・神化 🎉</h1>
+
+    <p style="font-size: 1.2rem; line-height: 1.8;">あなたの深い愛情により、<br>たまごは世界を救う「✨神✨」へと進化しました！</p>
+
+    <div style="font-size: 100px; margin: 30px 0;">✨👑✨</div>
+
+    <button onclick="resetGame()" style="padding:15px 40px; border-radius:30px; background:var(--accent); border:none; color:white; font-weight:bold; cursor:pointer; font-size: 1.1rem;">新しい伝説を始める</button>
+
+</div>
+
+<footer>
+
+    <strong>プライバシーポリシー</strong><br>
+
+    当サイトは、ゲームの進行状況を保存するためにブラウザのLocalStorageを使用しています。このデータはあなたの端末内にのみ保存され、外部に送信されることはありません。また、第三者配信の広告サービスを利用しており、最適な広告表示のためにクッキーを使用することがあります。
+
+    <br><br>&copy; 2025 ふわふわ★まじかる育成ガーデン製作委員会
+
+</footer>
+
+<script>
+
+    // サウンドシステム
+
+    let audioCtx = null, soundEnabled = false;
+
+    function playTone(freq, dur) {
+
+        if(!soundEnabled) return;
+
+        if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        const osc = audioCtx.createOscillator();
+
+        const gain = audioCtx.createGain();
+
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+
+        osc.connect(gain); gain.connect(audioCtx.destination);
+
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+
+    }
+
+    function toggleSound() {
+
+        soundEnabled = !soundEnabled;
+
+        document.getElementById('sound-btn').innerText = soundEnabled ? "🔊" : "🔇";
+
+    }
+
+    // ゲームロジック
+
+    let state = {
+
+        points: 0, total: 0, lv: 1, exp: 0,
+
+        cPwr: 1, aPwr: 0, eMult: 1, hasPet: false,
+
+        costs: { click: 15, auto: 60, exp: 150, pet: 500 }
+
+    };
+
+    const evolutions = [
+
+        { lv: 1, n: "たまご", i: "🥚", bg: "bg-1" },
+
+        { lv: 5, n: "ひよこ", i: "🐣", bg: "bg-2" },
+
+        { lv: 15, n: "にわとり", i: "🐔", bg: "bg-3" },
+
+        { lv: 35, n: "妖精ペンギン", i: "🧚", bg: "bg-4" },
+
+        { lv: 65, n: "聖なる鳳凰", i: "🔥", bg: "bg-5" },
+
+        { lv: 100, n: "全知全能の神", i: "✨", bg: "bg-final" }
+
+    ];
+
+    function init() {
+
+        const saved = localStorage.getItem('magical_garden_ultimate');
+
+        if(saved) state = JSON.parse(saved);
+
+        update();
+
+        // 自動生産
+
+        setInterval(() => {
+
+            if(state.aPwr > 0) {
+
+                state.points += state.aPwr;
+
+                state.total += state.aPwr;
+
+                update();
+
+            }
+
+        }, 1000);
+
+        // オートセーブ
+
+        setInterval(() => {
+
+            localStorage.setItem('magical_garden_ultimate', JSON.stringify(state));
+
+            showMsg("オートセーブ完了♪");
+
+        }, 10000);
+
+    }
+
+    document.getElementById('click-area').onclick = (e) => {
+
+        if(e.target.id === 'pet-icon') return;
+
+        state.points += state.cPwr;
+
+        state.total += state.cPwr;
+
+        state.exp += (1 * state.eMult);
+
+        playTone(600 + (state.lv * 2), 0.1);
+
+        createParticle(e.clientX, e.clientY, `+${state.cPwr}💎`);
+
+        checkLevelUp();
+
+        update();
+
+    };
+
+    function checkLevelUp() {
+
+        const nextExp = state.lv * 40;
+
+        if(state.exp >= nextExp) {
+
+            state.lv++;
+
+            state.exp = 0;
+
+            playTone(800, 0.4);
+
+            playTone(1000, 0.5);
+
+            showMsg("レベルアップ！");
+
+            if(state.lv >= 100) {
+
+                document.getElementById('ending').style.display = 'flex';
+
+                playTone(1200, 1.0);
+
+            }
+
+        }
+
+    }
+
+    function buyItem(t) {
+
+        if(state.points >= state.costs[t]) {
+
+            state.points -= state.costs[t];
+
+            playTone(440, 0.2);
+
+            if(t === 'click') { state.cPwr += 2; state.costs.click = Math.floor(state.costs.click * 1.7); }
+
+            if(t === 'auto') { state.aPwr += 1; state.costs.auto = Math.floor(state.costs.auto * 1.8); }
+
+            if(t === 'exp') { state.eMult += 0.5; state.costs.exp = Math.floor(state.costs.exp * 2.2); }
+
+            if(t === 'pet') { state.hasPet = true; }
+
+            update();
+
+        }
+
+    }
+
+    function tapPet(e) {
+
+        e.stopPropagation();
+
+        const bonus = state.lv * 15;
+
+        state.points += bonus;
+
+        playTone(900, 0.15);
+
+        createParticle(e.clientX, e.clientY, `Lucky! +${bonus}`, "pink");
+
+        
+
+        const pet = document.getElementById('pet-icon');
+
+        pet.classList.add('cooldown');
+
+        setTimeout(() => pet.classList.remove('cooldown'), 8000);
+
+        update();
+
+    }
+
+    function update() {
+
+        document.getElementById('points').innerText = Math.floor(state.points).toLocaleString();
+
+        document.getElementById('level').innerText = state.lv;
+
+        
+
+        const evo = [...evolutions].reverse().find(v => state.lv >= v.lv);
+
+        document.getElementById('char-icon').innerText = evo.i;
+
+        document.getElementById('char-name').innerText = evo.n;
+
+        document.body.className = evo.bg;
+
+        const nextExp = state.lv * 40;
+
+        document.getElementById('exp-fill').style.width = (state.exp / nextExp * 100) + '%';
+
+        document.getElementById('exp-needed').innerText = Math.floor(nextExp - state.exp);
+
+        
+
+        document.getElementById('pet-icon').style.display = state.hasPet ? 'block' : 'none';
+
+        for(let k in state.costs) {
+
+            const btn = document.getElementById(`cost-${k}`).parentElement;
+
+            document.getElementById(`cost-${k}`).innerText = state.costs[k].toLocaleString();
+
+            btn.disabled = state.points < state.costs[k];
+
+        }
+
+        if(state.hasPet) document.getElementById('cost-pet').parentElement.disabled = true;
+
+    }
+
+    function createParticle(x, y, txt, col) {
+
+        const p = document.createElement('div');
+
+        p.className = 'particle'; p.innerText = txt;
+
+        p.style.left = x + 'px'; p.style.top = y + 'px';
+
+        p.style.color = col || "var(--accent)";
+
+        document.body.appendChild(p);
+
+        setTimeout(() => p.remove(), 700);
+
+    }
+
+    function showMsg(m) {
+
+        const el = document.getElementById('save-msg');
+
+        el.innerText = m;
+
+        setTimeout(() => el.innerText = "", 2000);
+
+    }
+
+    function resetGame() {
+
+        if(confirm("全てのデータを消去して最初からやり直しますか？")) {
+
+            localStorage.removeItem('magical_garden_ultimate');
+
+            location.reload();
+
+        }
+
+    }
+
+    init();
+
+</script>
+
+</body>
+
+</html>
+    
+  </body>
+  
+</html>
